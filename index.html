@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCM: Les 3 Cares de la Coincidència</title>
+    <style>
+        :root { --primary: #2563eb; --secondary: #10b981; --accent: #7c3aed; --bg: #f8fafc; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: #1e293b; padding: 20px; }
+        .container { max-width: 1100px; margin: 0 auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        
+        /* Inputs */
+        .header-controls { display: flex; gap: 15px; justify-content: center; align-items: center; margin-bottom: 30px; background: #f1f5f9; padding: 20px; border-radius: 12px; }
+        input { padding: 10px; border: 2px solid #cbd5e1; border-radius: 8px; width: 80px; font-size: 18px; text-align: center; }
+        
+        /* Layout de les 3 cares */
+        .triple-view { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .view-card { background: #fff; border: 2px solid #e2e8f0; border-radius: 15px; padding: 20px; }
+        .full-width { grid-column: span 2; }
+        h3 { margin-top: 0; color: var(--primary); border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+
+        /* 1. Estil Graella */
+        .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+        .cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; border-radius: 4px; border: 1px solid #f1f5f9; font-weight: bold; }
+        .m-a { background: #dbeafe; color: #1e40af; }
+        .m-b { background: #dcfce7; color: #166534; }
+        .m-both { background: #000 !important; color: white !important; transform: scale(1.1); z-index: 1; }
+
+        /* 2. Estil Llistes */
+        .list-row { margin-bottom: 15px; font-size: 1.1rem; overflow-x: auto; white-space: nowrap; padding-bottom: 5px; }
+        .multi-item { display: inline-block; padding: 5px 10px; margin-right: 5px; border-radius: 5px; border: 1px solid #eee; }
+        .match { background: #000; color: white; font-weight: bold; border-color: #000; }
+
+        /* 3. Estil Factorització */
+        .fact-container { display: flex; justify-content: space-around; align-items: center; gap: 20px; }
+        .fact-box { background: #fdf2f8; padding: 15px; border-radius: 10px; border: 1px solid #fbcfe8; flex: 1; }
+        .final-rule { background: #f5f3ff; padding: 15px; border-radius: 10px; border: 1px solid #ddd6fe; margin-top: 15px; }
+        .exponent { vertical-align: super; font-size: 0.8rem; font-weight: bold; color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>El Mínim Comú Múltiple (MCM)</h1>
+    
+    <div class="header-controls">
+        <label>Número A:</label>
+        <input type="number" id="numA" value="12" min="1" oninput="update()">
+        <label>Número B:</label>
+        <input type="number" id="numB" value="15" min="1" oninput="update()">
+    </div>
+
+    <div class="triple-view">
+        <div class="view-card">
+            <h3>1. Vista Geomètrica (Graella 1-100)</h3>
+            <div id="gridContainer" class="grid"></div>
+        </div>
+
+        <div class="view-card">
+            <h3>2. Vista de Llistes (Busca el xoc)</h3>
+            <div id="listContainer"></div>
+        </div>
+
+        <div class="view-card full-width">
+            <h3>3. Vista Matemàtica (Factors Primers)</h3>
+            <div id="factContainer" class="fact-container"></div>
+            <div id="ruleContainer" class="final-rule"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function getMCM(a, b) {
+        let min = (a > b) ? a : b;
+        while (true) {
+            if (min % a == 0 && min % b == 0) return min;
+            min++;
+        }
+    }
+
+    function getPrimeFactors(n) {
+        const factors = {};
+        let d = 2;
+        let temp = n;
+        while (temp > 1) {
+            while (temp % d === 0) {
+                factors[d] = (factors[d] || 0) + 1;
+                temp /= d;
+            }
+            d++;
+        }
+        return factors;
+    }
+
+    function renderFactors(factors) {
+        return Object.entries(factors).map(([p, e]) => `${p}${e > 1 ? `<span class="exponent">${e}</span>` : ''}`).join(' · ');
+    }
+
+    function update() {
+        const a = parseInt(document.getElementById('numA').value) || 1;
+        const b = parseInt(document.getElementById('numB').value) || 1;
+        const mcm = getMCM(a, b);
+
+        // 1. UPDATE GRID
+        const grid = document.getElementById('gridContainer');
+        grid.innerHTML = '';
+        for (let i = 1; i <= 100; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.innerText = i;
+            const isA = i % a === 0;
+            const isB = i % b === 0;
+            if (isA && isB) cell.classList.add('m-both');
+            else if (isA) cell.classList.add('m-a');
+            else if (isB) cell.classList.add('m-b');
+            grid.appendChild(cell);
+        }
+
+        // 2. UPDATE LISTS
+        const listDiv = document.getElementById('listContainer');
+        let htmlL = `<div class="list-row"><b>Múltiples de ${a}:</b><br>`;
+        for(let i=1; i<=15; i++) {
+            let val = a*i;
+            htmlL += `<span class="multi-item ${val === mcm ? 'match' : ''}">${val}</span>`;
+        }
+        htmlL += `...</div><div class="list-row"><b>Múltiples de ${b}:</b><br>`;
+        for(let i=1; i<=15; i++) {
+            let val = b*i;
+            htmlL += `<span class="multi-item ${val === mcm ? 'match' : ''}">${val}</span>`;
+        }
+        listDiv.innerHTML = htmlL + `</div><p><i>El primer número on coincideixen és el <b>${mcm}</b>.</i></p>`;
+
+        // 3. UPDATE FACTORIZATION
+        const factA = getPrimeFactors(a);
+        const factB = getPrimeFactors(b);
+        const factDiv = document.getElementById('factContainer');
+        factDiv.innerHTML = `
+            <div class="fact-box"><b>${a}</b> = ${renderFactors(factA)}</div>
+            <div style="font-size: 2rem;">vs</div>
+            <div class="fact-box"><b>${b}</b> = ${renderFactors(factB)}</div>
+        `;
+
+        const allPrimes = new Set([...Object.keys(factA), ...Object.keys(factB)]);
+        let ruleHtml = `<strong>Regla:</strong> Comuns i no comuns amb l'exponent més gran.<br>MCM = `;
+        let calcStr = [];
+        allPrimes.forEach(p => {
+            let expA = factA[p] || 0;
+            let expB = factB[p] || 0;
+            let maxExp = Math.max(expA, expB);
+            calcStr.push(`${p}${maxExp > 1 ? `<span class="exponent">${maxExp}</span>` : ''}`);
+        });
+        document.getElementById('ruleContainer').innerHTML = ruleHtml + calcStr.join(' · ') + ` = <strong>${mcm}</strong>`;
+    }
+
+    update();
+</script>
+</body>
+</html>
